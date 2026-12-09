@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QPortal⏏︎ — United Provinces of Quamien</title>
+<style>
+:root{--bg:#0d1420;--panel:#151f2e;--panel2:#1b293a;--line:#2a3a4e;--text:#edf3fa;--muted:#9aabc0;--accent:#a78bfa;--good:#55c59a;--bad:#ef7979;--gold:#e5bd67}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 28px;background:linear-gradient(115deg,#19263a,#22213c);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}.seal{width:46px;height:46px;border:1px solid #8574bc;border-radius:50%;display:grid;place-items:center;color:#d9ccff;font-size:23px}
+h1{font-size:19px;margin:0;letter-spacing:.04em}.sub{color:var(--muted);font-size:12px}.header-right{color:var(--muted);text-align:right;font-size:12px}
+nav{display:flex;gap:6px;padding:12px 22px;background:#101a28;border-bottom:1px solid var(--line);overflow:auto}
+nav button{background:transparent;color:var(--muted);border:0;padding:10px 13px;border-radius:7px;white-space:nowrap;cursor:pointer;font-weight:600}
+nav button.active,nav button:hover{background:var(--panel2);color:var(--text)}
+main{max-width:1440px;margin:auto;padding:24px}.view{display:none}.view.active{display:block}
+h2{font-size:21px;margin:0 0 5px}h3{font-size:15px;margin:0 0 13px}.intro{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:17px;min-width:0}.metric{font-size:25px;font-weight:700;margin:7px 0 2px}.muted{color:var(--muted)}.small{font-size:12px}.positive{color:var(--good)}.negative{color:var(--bad)}
+.section{margin-top:20px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.btn{background:#6e5ab2;color:white;border:0;border-radius:7px;padding:9px 13px;cursor:pointer;font-weight:600}.btn.secondary{background:#26364a;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#853f4a}.btn:hover{filter:brightness(1.12)}
+input,select,textarea{background:#0f1927;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:9px;width:100%;font:inherit}textarea{min-height:76px;resize:vertical}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}td input,td select{min-width:82px;padding:6px}
+.party{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;color:#111}.CRP{background:#a78bfa}.CIP{background:#e8c65c}.LLC{background:#6ba9ee}.SPQ{background:#ed7777}.NGP{background:#70c78c}
+.bar{height:9px;background:#26364a;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent)}
+.newsitem{padding:12px 0;border-bottom:1px solid var(--line)}.newsitem:last-child{border:0}.newsitem strong{display:block;margin-bottom:3px}
+.pill{font-size:11px;color:var(--gold);border:1px solid #6d5932;border-radius:20px;padding:2px 7px}
+.footer{padding:22px;text-align:center;color:var(--muted);font-size:11px}
+.empty{color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.vote-slider-row{padding:12px 0;border-bottom:1px solid var(--line)}.vote-slider-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.vote-slider input[type=range]{padding:0;accent-color:var(--good);cursor:pointer}.vote-slider-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.vote-slider-stats strong{color:var(--text)}.vote-slider-note{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){header{padding:17px}.header-right{display:none}main{padding:15px}.grid,.grid.two,.formgrid{grid-template-columns:1fr}.metric{font-size:22px}}
+
+/* QPortal⏏︎ interface refresh */
+:root{--accent:#9b8af5;--panel:#141e2c;--panel2:#1b2a3c}
+header{background:linear-gradient(115deg,#17283d 0%,#252044 58%,#183344 100%)}
+.seal{border-radius:14px;background:linear-gradient(145deg,#7865c8,#304f78);box-shadow:0 8px 24px #0005}
+.qp-kicker{font-size:10px;letter-spacing:.16em;color:#b8addf;font-weight:800;text-transform:uppercase}
+.qp-hero{background:linear-gradient(120deg,#1b2b40,#292448 65%,#183746);border:1px solid #3b4564;border-radius:14px;padding:20px;margin:14px 0 18px}
+.qp-hero h2{font-size:24px;letter-spacing:-.03em}.qp-hero p{color:#bdc8d8;margin:6px 0 0}
+.qp-dash-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin-top:14px}
+.qp-mini{background:#101a28;border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0}
+.qp-mini strong{display:block;margin-bottom:4px}
+.qp-tag{display:inline-block;border:1px solid #465675;border-radius:20px;padding:2px 8px;font-size:10px;color:#c8d5e6}
+.qp-impact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.qp-impact .card{padding:12px}
+.qp-news-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.qp-news-item{padding:13px 0;border-bottom:1px solid var(--line)}
+.qp-news-item:last-child{border:0}
+.qp-news-item h4{font-size:14px;margin:5px 0}
+.qp-news-item p{margin:5px 0;color:#c3cedd}
+.qp-feed-status{font-size:12px;color:var(--muted);padding:8px 0}
+.qp-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.qp-controls label{margin-top:5px}
+.qp-location{font-size:11px;color:#a9b8cc}
+@media(max-width:700px){.qp-dash-grid,.qp-news-grid{grid-template-columns:1fr}.qp-impact,.qp-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.qp-impact,.qp-controls{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="seal">Π</div><div><h1>UNITED PROVINCES OF QUAMIEN</h1><div class="sub">QPORTAL⏏︎ · NATIONAL GOVERNMENT & PUBLIC INFORMATION</div></div></div>
+ <div class="header-right"><div>QUAMIENIAN PRIM · Π</div><div id="today"></div><div class="pill">FICTIONAL GOVERNMENT SIMULATOR</div></div>
+</header>
+<nav id="nav">
+ <button class="active" data-view="overview">Overview</button><button data-view="assembly">National Assembly</button><button data-view="economy">Economy</button><button data-view="elections">Elections & Polling</button><button data-view="opinion">Public Opinion</button><button data-view="news">QPortal News</button><button data-view="cloudsocial">CloudSocial</button><button data-view="events">Event Cycle</button><button data-view="settings">Data & Settings</button>
+</nav>
+<main>
+<section id="overview" class="view active">
+ <h2>National Overview</h2><p class="intro">A consolidated view of the United Provinces of Quamien. Edit figures and records in the relevant sections.</p>
+ <div class="qp-hero">
+   <div class="qp-kicker">National command dashboard · Cycle <span id="qpCycleHero">1</span></div>
+   <h2>QPortal⏏︎</h2>
+   <p>Government activity, national indicators, public sentiment, and the latest developments across the United Provinces of Quamien.</p>
+  </div>
+  <div class="grid" id="overviewMetrics"></div>
+  <div class="qp-dash-grid">
+   <div class="card"><h3>World news pulse</h3><div class="muted small">Latest international headlines available to the simulator</div><div id="qpWorldHighlights"><div class="empty">Add international stories in QPortal News to populate this section.</div></div></div>
+   <div class="card"><h3>Quamienian newsroom</h3><div class="muted small">Domestic developments and official reporting</div><div id="qpDomesticHighlights"></div></div>
+  </div>
+ <div class="grid two section">
+  <div class="card"><h3>National Assembly · 475 seats</h3><div id="seatBars"></div></div>
+  <div class="card"><h3>Latest Government Developments</h3><div id="latestNews"></div></div>
+ </div>
+ <div class="card section"><h3>Government at a glance</h3><div class="grid two">
+ <div><div class="muted small">Head of government</div><strong>34th Councillor Daríon Provençal</strong></div>
+ <div><div class="muted small">Legislature</div><strong>Unicameral National Assembly</strong></div>
+ <div><div class="muted small">Legislative presiding officer</div><strong>Presiding Delegate</strong></div>
+ <div><div class="muted small">Currency</div><strong>Quamienian Prim (Π) · Pisto (π)</strong></div>
+ </div></div>
+</section>
+
+<section id="assembly" class="view">
+ <h2>National Assembly</h2><p class="intro">Create a bill and record a roll-call vote. Passage threshold is 238 affirmative votes (a majority of 475 seats).</p>
+ <div class="grid" id="voteMetrics"></div>
+ <div class="grid two section">
+  <div class="card"><h3>Create / edit a bill</h3>
+   <label>Bill title</label><input id="billTitle" placeholder="e.g. Public Housing, Utilities, and Cost of Living Act">
+   <label>Bill description</label><textarea id="billDesc" placeholder="Purpose and key provisions"></textarea>
+   <div class="toolbar"><button class="btn" id="addBill">Save bill</button><select id="billSelect" aria-label="Select bill"></select></div>
+   <div class="muted small">Select a bill below to enter its party or member vote totals.</div>
+  </div>
+  <div class="card"><h3>Current bill result</h3><div id="billResult" class="empty">Create or select a bill to view its tally.</div></div>
+ </div>
+ <div class="card section"><h3>Party vote breakdown</h3><p class="muted small">Enter Yea, Nay, and Abstain counts for each party. Each party's total must not exceed its seat allocation.</p>
+ <div style="overflow:auto"><table><thead><tr><th>Party</th><th>Seats</th><th>Yea</th><th>Nay</th><th>Abstain</th><th>Not voting</th></tr></thead><tbody id="voteRows"></tbody></table></div>
+ <div class="toolbar"><button class="btn" id="saveVotes">Save roll call</button><button class="btn secondary" id="clearVotes">Clear current tally</button></div></div>
+ <div class="card section"><h3>Party vote sliders</h3>
+  <p class="muted small">Adjust each party's Yea share among its already-decided Yea and Nay votes. Increasing Yea automatically decreases Nay by the same number. Abstentions and not-voting seats remain unchanged. Enter an initial Yea/Nay split in the table above and save it to activate that party's slider.</p>
+  <div id="voteSliders"></div>
+ </div>
+ <div class="card section"><h3>Party seat allocation</h3><div id="partySeats"></div></div>
+</section>
+
+<section id="economy" class="view">
+ <h2>National Economy</h2><p class="intro">Maintain Quamien's fictional macroeconomic indicators. Values are saved in this browser.</p>
+ <div class="grid" id="economyMetrics"></div>
+ <div class="card section"><h3>Update economic indicators</h3><div class="formgrid">
+ <div><label>GDP (Π billion)</label><input id="gdp" type="number" step=".001"></div>
+ <div><label>GDP change (%)</label><input id="gdpChange" type="number" step=".01"></div>
+ <div><label>Industrial production (%)</label><input id="industrial" type="number" step=".01"></div>
+ <div><label>Manufacturing demand (%)</label><input id="manufacturing" type="number" step=".01"></div>
+ <div><label>Average consumer spending (Π)</label><input id="spending" type="number" step="1"></div>
+ <div><label>Inflation (%)</label><input id="inflation" type="number" step=".01"></div>
+ <div><label>Average fuel price (Π / gallon)</label><input id="fuel" type="number" step=".01"></div>
+ </div><div class="toolbar"><button class="btn" id="saveEconomy">Save economic data</button></div></div>
+</section>
+
+<section id="elections" class="view">
+ <h2>Elections & Polling</h2><p class="intro">Track national polling, party support, and provincial political leanings.</p>
+ <div class="card"><h3>National polling averages</h3><div id="pollBars"></div>
+ <div class="formgrid section" id="pollInputs"></div><div class="toolbar"><button class="btn" id="savePolls">Save polling averages</button></div></div>
+ <div class="card section"><h3>Provincial political map key / classifications</h3><p class="muted small">Record a province's current political leaning. Edit names or classifications as your world evolves.</p>
+ <div style="overflow:auto"><table><thead><tr><th>Province</th><th>Region</th><th>Political classification</th></tr></thead><tbody id="provinceRows"></tbody></table></div>
+ <div class="toolbar"><button class="btn" id="saveProvinces">Save provincial classifications</button></div></div>
+</section>
+
+
+
+<section id="opinion" class="view">
+ <h2>Public Quamienian Opinion Poll</h2>
+ <p class="intro">A simulated national survey that evolves with breaking news, developing events, and public reactions to legislation. All figures are fictional model data.</p>
+ <div class="grid" id="opinionMetrics"></div>
+ <div class="grid two section">
+  <div class="card"><h3>National party preference</h3><div id="opinionNational"></div></div>
+  <div class="card"><h3>Public support for legislation</h3>
+   <label>Select a bill</label><select id="opinionBillSelect"></select>
+   <div id="opinionBillSummary" class="empty">Create a bill in the National Assembly to track public support.</div>
+  </div>
+ </div>
+ <div class="card section"><h3>Public opinion on news headlines</h3>
+  <p class="muted small">Select a published headline from the Quamien Newsroom and record how the public responds to its framing or reported development.</p>
+  <label>News headline</label><select id="headlinePollSelect"></select>
+  <div id="headlinePollDisplay" class="empty">Publish a news item to begin polling public reaction.</div>
+  <div class="section">
+   <label>Favorable reaction <strong id="headlineFavorableValue">33.3%</strong></label>
+   <input id="headlineFavorable" type="range" min="0" max="100" step=".1" value="33.3">
+   <label>Neutral / unsure <strong id="headlineNeutralValue">33.4%</strong></label>
+   <input id="headlineNeutral" type="range" min="0" max="100" step=".1" value="33.4">
+   <div style="margin-top:14px;padding:12px;background:#0f1927;border:1px solid var(--line);border-radius:8px">
+    <div style="display:flex;justify-content:space-between;gap:10px"><span>Unfavorable reaction (calculated)</span><strong id="headlineUnfavorableValue">33.3%</strong></div>
+    <div class="bar" style="margin-top:8px"><span id="headlineUnfavorableBar" style="width:33.3%;background:#ef7979"></span></div>
+    <div class="muted small" style="margin-top:6px">Increasing favorable reactions automatically reduces unfavorable reactions, while neutral responses stay at their selected level. The three categories always total 100%.</div>
+   </div>
+   <input id="headlineUnfavorable" type="hidden" value="33.3">
+   <div class="formgrid" style="margin-top:10px"><div><label>Headline poll sample size</label><input id="headlineSampleSize" type="number" min="1" step="1" value="1200"></div></div>
+  </div>
+  <div class="toolbar"><button class="btn" id="saveHeadlinePoll">Save headline poll</button></div>
+  <p class="muted small">Favorable, unfavorable, and neutral responses must total 100%. These are fictional simulated survey results.</p>
+ </div>
+ <div class="card section"><h3>Demographic polling breakdown</h3>
+  <p class="muted small">Select a demographic dimension to compare party preference and support for the selected bill among different respondent groups.</p>
+  <div class="toolbar"><select id="demographicDimension"><option value="ethnicity">Ethnicity</option><option value="age">Age</option><option value="gender">Gender</option><option value="education">Education</option><option value="region">Region</option></select></div>
+  <div id="demographicTable" style="overflow:auto"></div>
+ </div>
+ <div class="card section"><h3>Polling methodology & survey record</h3>
+  <div class="grid two">
+   <div><div class="muted small">Illustrative sample size</div><strong id="opinionSample">1,200 respondents</strong></div>
+   <div><div class="muted small">Latest survey wave</div><strong id="opinionWave">Cycle 1</strong></div>
+   <div><div class="muted small">Population</div><strong>Quamienian voting-age public</strong></div>
+   <div><div class="muted small">Data status</div><strong>Fictional simulated polling</strong></div>
+  </div>
+  <p class="muted small section">These are internally generated estimates for world-building, not real survey results. Demographic categories are descriptive groupings in the fictional setting. They do not imply that ethnicity, age, gender, or education determines an individual's political views.</p>
+ </div>
+</section>
+
+<section id="cloudsocial" class="view">
+ <h2>CloudSocial</h2><p class="intro">The Councillor’s digital bully pulpit. Publish statements, track public engagement, and model the political and economic effects of government messaging.</p>
+ <div class="grid three" id="cloudMetrics"></div>
+ <div class="card section">
+  <h3>Publish to the Councillor’s Feed</h3>
+  <label for="csTitle">Post headline</label><input id="csTitle" maxlength="120" placeholder="Statement headline">
+  <label for="csBody">Message</label><textarea id="csBody" rows="4" placeholder="Write the Councillor’s public statement…"></textarea>
+  <div class="grid two">
+   <div><label for="csTone">Public tone</label><select id="csTone"><option value="neutral">Neutral / informational</option><option value="positive">Positive / reassuring</option><option value="controversial">Controversial / combative</option><option value="crisis">Crisis response</option></select></div>
+   <div><label for="csTopic">Topic</label><select id="csTopic"><option>Government</option><option>Economy & cost of living</option><option>Foreign affairs</option><option>Energy</option><option>Public services</option><option>Security</option></select></div>
+  </div>
+  <div class="grid two">
+   <div><label for="csPollEffect">Polling effect (percentage points)</label><input id="csPollEffect" type="number" min="-3" max="3" step=".1" value="0"></div>
+   <div><label for="csConfidence">Public confidence effect (points)</label><input id="csConfidence" type="number" min="-5" max="5" step=".1" value="0"></div>
+  </div>
+  <div class="toolbar"><button class="btn" id="csPublish">Publish statement</button></div>
+  <p class="muted small">Effects are fictional simulation adjustments. Publishing applies the selected polling shift evenly across party shares (with proportional redistribution) and updates the Councillor’s modeled favorability.</p>
+ </div>
+ <div class="card section">
+  <h3>Public sentiment & engagement</h3><div id="csSentiment"></div>
+  <p class="muted small">Reactions are simulated manually through the feed controls below; they do not represent real users or real-world social media data.</p>
+ </div>
+ <div class="card section"><h3>Councillor’s Feed</h3><div id="csFeed"></div></div>
+</section>
+<section id="events" class="view">
+ <h2>National Event Cycle</h2><p class="intro">Create developing national events that immediately affect the economy and polling, then continue to shape the country as simulation cycles advance.</p>
+ <div class="grid" id="cycleMetrics"></div>
+ <div class="grid two section">
+  <div class="card"><h3>Develop a national event</h3>
+   <label>Event headline</label><input id="eventTitle" placeholder="e.g. National Energy Supply Crisis">
+   <label>Category</label><select id="eventCategory"><option>Economy</option><option>Politics</option><option>Foreign Affairs</option><option>Public Safety</option><option>Social Policy</option><option>Infrastructure</option><option>Environment</option></select>
+   <label>News report / event details</label><textarea id="eventBody" placeholder="Describe what happened, who is involved, and why it matters..."></textarea>
+   <label>Duration (additional cycles)</label><input id="eventDuration" type="number" min="1" max="20" value="3">
+   <p class="muted small">Immediate effects are applied when you publish. Ongoing effects are applied each time you advance the national cycle, until the event expires.</p>
+   <h3 class="section">Immediate economic effects</h3>
+   <div class="formgrid">
+    <div><label>GDP growth change (percentage points)</label><input id="imGDP" type="number" step=".1" value="0"></div>
+    <div><label>Inflation change (points)</label><input id="imInflation" type="number" step=".1" value="0"></div>
+    <div><label>Industrial production change (points)</label><input id="imIndustrial" type="number" step=".1" value="0"></div>
+    <div><label>Manufacturing demand change (points)</label><input id="imManufacturing" type="number" step=".1" value="0"></div>
+    <div><label>Consumer spending change (Π)</label><input id="imSpending" type="number" step="100" value="0"></div>
+    <div><label>Fuel price change (Π / gallon)</label><input id="imFuel" type="number" step=".01" value="0"></div>
+   </div>
+   <h3 class="section">Immediate polling effects</h3>
+   <p class="muted small">Enter percentage-point changes. The simulator redistributes the polling shares proportionally so the national total remains 100%.</p>
+   <div class="formgrid" id="eventPollInputs"></div>
+   <h3 class="section">Legislative public-opinion effects</h3>
+   <label>Bill affected (optional)</label><select id="eventBillSelect"><option value="">No specific bill</option></select>
+   <div class="formgrid">
+    <div><label>Immediate public support change (points)</label><input id="billSupportImmediate" type="number" step=".1" value="0"></div>
+    <div><label>Ongoing public support change / cycle</label><input id="billSupportOngoing" type="number" step=".1" value="0"></div>
+   </div>
+   <h3 class="section">Ongoing effects per cycle</h3>
+   <div class="formgrid">
+    <div><label>GDP growth change (points / cycle)</label><input id="onGDP" type="number" step=".1" value="0"></div>
+    <div><label>Inflation change (points / cycle)</label><input id="onInflation" type="number" step=".1" value="0"></div>
+    <div><label>Fuel price change (Π / cycle)</label><input id="onFuel" type="number" step=".01" value="0"></div>
+   </div>
+   <label>Ongoing polling shift per cycle (percentage points)</label>
+   <div class="formgrid" id="eventOngoingPollInputs"></div>
+   <div class="toolbar"><button class="btn" id="publishEvent">Publish event & apply effects</button></div>
+  </div>
+  <div class="card"><h3>National cycle controls</h3>
+   <p class="muted">Advancing a cycle applies the ongoing effects of every active event once. Events expire automatically when their remaining duration reaches zero.</p>
+   <div class="metric" id="cycleNumber">Cycle 1</div>
+   <button class="btn" id="advanceCycle">Advance national cycle</button>
+   <div class="section"><h3>Active developing events</h3><div id="activeEvents"></div></div>
+  </div>
+ </div>
+ <div class="card section"><h3>Event impact history</h3><div id="eventHistory"></div></div>
+</section>
+
+<section id="news" class="view">
+ <h2>QPortal News</h2><p class="intro">International headlines and Quamienian reporting, connected to the national economy and public opinion simulator.</p>
+ <div class="grid two">
+  <div class="card">
+   <div class="qp-kicker">International desk</div><h3>World news highlights</h3>
+   <p class="muted small">Manually enter international stories you find. Review the story, estimate its Quamien-specific consequences, and apply the impact when ready.</p>
+   <div class="formgrid"><div><label>Filter stories by category</label><select id="worldNewsCategory"><option value="all">All world news</option><option value="economy">Economy & markets</option><option value="politics">Politics & diplomacy</option><option value="energy">Energy & climate</option><option value="trade">Trade & shipping</option><option value="conflict">Conflict & security</option><option value="technology">Technology</option></select></div></div>
+   <div class="card section">
+    <h3>Add international news story</h3>
+    <label>Headline</label><input id="manualWorldTitle" placeholder="Paste or write the international headline">
+    <label>Description / summary</label><textarea id="manualWorldDescription" rows="4" placeholder="Summarize what happened and why it matters..."></textarea>
+    <div class="formgrid"><div><label>Source / publisher</label><input id="manualWorldSource" placeholder="e.g. Reuters, BBC, AP"></div><div><label>Publication date</label><input id="manualWorldDate" type="date"></div></div>
+    <label>Original article URL (optional)</label><input id="manualWorldUrl" type="url" placeholder="https://...">
+    <div class="toolbar"><button class="btn" id="addManualWorldStory">Add story to impact queue</button></div>
+    <div id="worldNewsStatus" class="qp-feed-status">Stories you add will appear below and remain saved in this browser.</div>
+   </div>
+   <div id="worldNewsList"><div class="empty">No international stories added yet. Add a headline above to begin.</div></div>
+  </div>
+  <div class="card">
+   <div class="qp-kicker">Domestic desk</div><h3>Publish Quamienian news</h3>
+   <label>Headline</label><input id="newsTitle" placeholder="Enter Quamienian news headline">
+   <label>Location / province</label><input id="newsLocation" placeholder="e.g. Elara, Epis · South Quamien">
+   <label>Category</label><select id="newsCategory"><option>Politics</option><option>Economy</option><option>Foreign Affairs</option><option>Public Safety</option><option>Society</option><option>Government Statement</option><option>Infrastructure</option><option>Energy</option></select>
+   <label>Story</label><textarea id="newsBody" placeholder="Write the report..."></textarea>
+   <h3 class="section">Immediate economic effects</h3>
+   <p class="muted small">GDP, inflation, industrial production, and manufacturing use percentage-point changes. Spending and fuel use relative percentage changes. Keep each economic adjustment within ±5.</p>
+   <div class="qp-controls">
+    <div><label>GDP growth (pp)</label><input id="qnGDP" type="number" min="-5" max="5" step=".1" value="0"></div>
+    <div><label>Inflation (pp)</label><input id="qnInflation" type="number" min="-5" max="5" step=".1" value="0"></div>
+    <div><label>Industrial production (pp)</label><input id="qnIndustrial" type="number" min="-5" max="5" step=".1" value="0"></div>
+    <div><label>Manufacturing (pp)</label><input id="qnManufacturing" type="number" min="-5" max="5" step=".1" value="0"></div>
+    <div><label>Consumer spending (%)</label><input id="qnSpending" type="number" min="-5" max="5" step=".1" value="0"></div>
+    <div><label>Fuel price (%)</label><input id="qnFuel" type="number" min="-5" max="5" step=".1" value="0"></div>
+   </div>
+   <h3 class="section">Polling effects</h3><p class="muted small">Percentage-point shifts. The simulator normalizes party support to 100%.</p>
+   <div class="qp-controls" id="qNewsPollInputs"></div>
+   <div class="toolbar"><button class="btn" id="publishNews">Publish & apply effects</button></div>
+  </div>
+ </div>
+ <div class="card section">
+  <h3>Apply impact from an international story</h3>
+  <p class="muted small">Choose a fetched world headline, enter the estimated Quamien-specific effects, and apply them once. This keeps real-world reporting separate from fictional simulation assumptions.</p>
+  <label>Selected international story</label><select id="worldImpactStory"><option value="">Add a world news story first</option></select>
+  <div class="qp-controls">
+   <div><label>GDP growth (pp)</label><input id="wgdp" type="number" min="-5" max="5" step=".1" value="0"></div>
+   <div><label>Inflation (pp)</label><input id="winflation" type="number" min="-5" max="5" step=".1" value="0"></div>
+   <div><label>Industrial production (pp)</label><input id="windustrial" type="number" min="-5" max="5" step=".1" value="0"></div>
+   <div><label>Manufacturing (pp)</label><input id="wmanufacturing" type="number" min="-5" max="5" step=".1" value="0"></div>
+   <div><label>Consumer spending (%)</label><input id="wspending" type="number" min="-5" max="5" step=".1" value="0"></div>
+   <div><label>Fuel price (%)</label><input id="wfuel" type="number" min="-5" max="5" step=".1" value="0"></div>
+  </div>
+  <div class="qp-controls" id="wNewsPollInputs"></div>
+  <div class="toolbar"><button class="btn" id="applyWorldImpact" disabled>Apply selected story's effects</button></div>
+ </div>
+ <div class="card section"><h3>Quamienian news archive</h3><div id="newsList"></div></div>
+ <div class="card section"><h3>Applied international impacts</h3><div id="worldImpactHistory"></div></div>
+</section>
+
+<section id="settings" class="view">
+ <h2>Data & Settings</h2><p class="intro">Your simulator data is stored locally in this browser using local storage. Export backups regularly.</p>
+ <div class="grid two">
+  <div class="card"><h3>Export data</h3><p class="muted small">Download a JSON backup of bills, votes, economy, polling, provinces, news, and event-cycle history.</p><button class="btn" id="exportData">Export JSON backup</button></div>
+  <div class="card"><h3>Import data</h3><p class="muted small">Restore a previously exported Quamien simulator JSON backup.</p><input type="file" id="importFile" accept=".json,application/json"><div class="toolbar"><button class="btn secondary" id="importData">Import selected backup</button></div></div>
+  <div class="card"><h3>Reset simulator</h3><p class="muted small">Restore the original sample world data. This permanently replaces the data currently saved in this browser.</p><button class="btn danger" id="resetData">Restore sample data</button></div>
+  <div class="card"><h3>About this build</h3><p class="muted small">QPortal⏏︎ · National Government Simulation<br>Runs in your browser; no account or internet connection required after saving this file. This is a fictional-world tool, not a real government service.</p></div>
+ </div>
+</section>
+</main>
+<div class="footer">QPORTAL⏏︎ · UNITED PROVINCES OF QUAMIEN · FICTIONAL WORLD SIMULATION</div>
+<script>
+const parties=[
+ {id:"CRP",name:"Civilist Reform Party",seats:115,color:"#a78bfa"},
+ {id:"CIP",name:"Conservative Initiative Party",seats:107,color:"#e8c65c"},
+ {id:"LLC",name:"Liberal Labor Coalition",seats:103,color:"#6ba9ee"},
+ {id:"NGP",name:"New Green Party",seats:85,color:"#70c78c"},
+ {id:"SPQ",name:"Socialist Party of Quamien",seats:65,color:"#ed7777"}
+];
+const sample={
+ economy:{gdp:2.502,gdpChange:-9.6,industrial:26.36,manufacturing:31.75,spending:75288,inflation:3.08,fuel:8.86},
+ polls:{CRP:51,CIP:32,LLC:12,SPQ:3,NGP:2},
+ provinces:[
+ ["Scolech","North Quamien","CRP Support"],["Strinthi","North Quamien","CRP Support"],["Geiuma","North Quamien","CRP Support"],["Toraei","North Quamien","CRP Support"],["Aven","West Quamien","CRP Support"],["Bombosia","West Quamien","CRP Support"],["Etriasu","West Quamien","Lean CRP"],["Mantea","West Quamien","Lean CRP"],["Himia","West Quamien","Lean CRP"],["Epis","South Quamien","CIP Support"],["Thalos","South Quamien","CIP Support"],["Piphilli","South Quamien","CIP Support"],["Lyxen","South Quamien","CIP Support"],["Olos","South Quamien","CIP Support"],["Losia","East Quamien","Battleground"],["Donico","East Quamien","Battleground"],["Atheas","East Quamien","Battleground"],["Cybe","East Quamien","Battleground"]
+ ],
+ bills:[{id:2026111701,title:"Public Housing, Utilities, and Cost of Living Act",description:"Roll-call tally entered from the supplied National Assembly party breakdown.",votes:{CRP:{yea:51,nay:64,abstain:0},CIP:{yea:18,nay:86,abstain:0},LLC:{yea:73,nay:27,abstain:0},NGP:{yea:63,nay:20,abstain:0},SPQ:{yea:61,nay:3,abstain:0}},publicSupport:50,caucusSupport:{CRP:50,CIP:50,LLC:50,NGP:50,SPQ:50}}],cycle:1,events:[],news:[
+ {id:1,category:"Government Statement",title:"Councillor's office monitors national cost-of-living debate",body:"The government continues to face debate over housing affordability, utilities, and the cost of living. This sample newsroom entry can be edited or deleted.",date:new Date().toLocaleDateString()}
+ ]
+};
+let data=load();
+function load(){
+ try{
+  let d=JSON.parse(localStorage.getItem("quamienData"))||structuredClone(sample);
+  d.cycle=d.cycle||1; d.events=d.events||[]; d.bills=d.bills||[]; d.news=d.news||[];
+  d.cloudPosts=d.cloudPosts||[];d.cloudSocial=d.cloudSocial||{favorability:50,confidence:50,sentiment:0};
+  if(d.bills.length===0)d.bills=structuredClone(sample.bills);
+  d.polls=d.polls||structuredClone(sample.polls); d.economy=d.economy||structuredClone(sample.economy);
+  // Migrate older saves to the corrected 475-seat composition.
+  d.bills.forEach(b=>{b.votes=b.votes||{};parties.forEach(p=>{b.votes[p.id]=b.votes[p.id]||{yea:0,nay:0,abstain:0};});});
+  return d;
+ }catch(e){return structuredClone(sample)}
+}
+function save(){localStorage.setItem("quamienData",JSON.stringify(data));renderAll()}
+
+const demographicSeed={
+ ethnicity:[["Greko-European",300,2,0,0,0,0],["Slovak",120,0,2,0,0,0],["Native",240,0,0,1,0,0],["Arab",120,0,1,0,0,0],["African",180,0,0,0,2,0],["Hispanic",120,0,0,1,0,0],["Asian Pacific",120,0,0,0,0,2]],
+ age:[["18–24",150,0,0,2,1,1],["25–34",240,0,0,1,1,1],["35–44",240,1,0,0,0,0],["45–54",210,1,1,0,0,0],["55–64",180,1,1,0,0,0],["65+",180,2,1,0,0,0]],
+ gender:[["Women",590,0,0,1,1,1],["Men",570,1,1,0,0,0],["Non-binary / another identity",40,0,0,1,1,1]],
+ education:[["Secondary or less",300,1,1,0,0,0],["Some college / vocational",330,0,0,1,1,0],["Bachelor's degree",360,1,0,0,0,1],["Postgraduate degree",210,1,0,0,0,1]],
+ region:[["North Quamien",300,2,0,0,0,0],["West Quamien",300,2,0,0,0,0],["South Quamien",360,0,2,0,0,0],["East Quamien",240,0,0,1,1,1]]
+};
+function normalizeArray(obj){
+ let total=parties.reduce((a,p)=>a+Math.max(0,Number(obj[p.id]||0)),0);
+ if(total<=0){parties.forEach(p=>obj[p.id]=20);return obj}
+ parties.forEach(p=>obj[p.id]=Math.round(Math.max(0,Number(obj[p.id]||0))/total*1000)/10);
+ let diff=Math.round((100-parties.reduce((a,p)=>a+obj[p.id],0))*10)/10;
+ obj.CRP=Math.round((obj.CRP+diff)*10)/10;return obj;
+}
+function ensureOpinion(){
+ data.events=data.events||[];data.cycle=data.cycle||1;data.bills=data.bills||[];
+ if(!data.opinion)data.opinion={sampleSize:1200,wave:data.cycle||1,dimensions:{}};
+ data.opinion.sampleSize=data.opinion.sampleSize||1200;
+ data.opinion.dimensions=data.opinion.dimensions||{};
+ Object.keys(demographicSeed).forEach(dim=>{
+  if(!data.opinion.dimensions[dim]){
+   data.opinion.dimensions[dim]=demographicSeed[dim].map((r,i)=>{
+    let base={};parties.forEach(p=>base[p.id]=Number(data.polls[p.id]||0));
+    // Distinct but modest fictional subgroup differences; normalized to 100.
+    let bias=[r[2]||0,r[3]||0,r[4]||0,r[5]||0,r[6]||0];
+    parties.forEach((p,j)=>base[p.id]+=bias[j]*2.2);
+    normalizeArray(base);
+    return {name:r[0],n:r[1],parties:base,billSupport:50+(i%3-1)*2};
+   });
+  }
+ });
+ // Existing bills gain an opinion-tracking field.
+ (data.bills||[]).forEach(b=>{
+  if(typeof b.publicSupport!=="number")b.publicSupport=50;
+  if(typeof b.publicSentiment!=="number")b.publicSentiment=50;
+  b.caucusSupport=b.caucusSupport||{};
+  parties.forEach(p=>{if(typeof b.caucusSupport[p.id]!=="number")b.caucusSupport[p.id]=50;});
+ });
+}
+function cloneState(value){return JSON.parse(JSON.stringify(value));}
+function captureEventRollback(){
+ return {economy:cloneState(data.economy),polls:cloneState(data.polls),opinion:cloneState(data.opinion||{}),bills:cloneState(data.bills)};
+}
+function restoreEventRollback(snapshot){
+ if(!snapshot) return false;
+ data.economy=cloneState(snapshot.economy);
+ data.polls=cloneState(snapshot.polls);
+ data.opinion=cloneState(snapshot.opinion);
+ data.bills=cloneState(snapshot.bills);
+ return true;
+}
+function deleteEventAndReverse(id){
+ const ev=data.events.find(x=>x.id===Number(id));
+ if(!ev)return;
+ if(!ev.rollbackSnapshot){alert('This event was created before reversible event deletion was added. Its original changes cannot be safely reconstructed.');return;}
+ if(data.events[data.events.length-1]?.id!==ev.id){alert('To protect later events, delete events in reverse publication order. Delete the newer event(s) first.');return;}
+ if(data.cycle!==ev.started){alert('This event has already passed through one or more national cycles. Reversal is not yet safe because other active events may also have affected the same indicators.');return;}
+ if(!confirm('Permanently delete “'+ev.title+'” and restore the economy, party polling, demographic polling, and bill-support values to what they were immediately before this event was published? This will also remove its original newsroom entry.'))return;
+ restoreEventRollback(ev.rollbackSnapshot);
+ data.events=data.events.filter(x=>x.id!==ev.id);
+ data.news=data.news.filter(n=>n.id!==ev.newsId);
+ save();
+ alert('Event deleted. Its recorded immediate effects have been reversed.');
+}
+function applyOpinionShift(changes){
+ ensureOpinion();
+ Object.values(data.opinion.dimensions).forEach(groups=>groups.forEach(g=>{
+  let next={};parties.forEach(p=>next[p.id]=Number(g.parties[p.id]||0)+(changes[p.id]||0));
+  g.parties=normalizeArray(next);
+ }));
+}
+function weightedGroupSupport(dim,billId){
+ let groups=data.opinion.dimensions[dim]||[];
+ let b=data.bills.find(x=>x.id===Number(billId));
+ return groups.map((g,i)=>{
+  if(b){
+   g.billSupportByBill=g.billSupportByBill||{};
+   if(typeof g.billSupportByBill[b.id]!=="number")g.billSupportByBill[b.id]=clamp(Number(b.publicSupport??50)+(i%4-1.5)*2);
+  }
+  return {name:g.name,n:g.n,parties:g.parties,billSupport:b?g.billSupportByBill[b.id]:g.billSupport};
+ });
+}
+
+ensureOpinion();
+function money(v){return "Π"+Number(v).toLocaleString("en-US",{maximumFractionDigits:2})}
+function pct(v){return Number(v).toFixed(2).replace(/\.00$/,"")+"%"}
+function partyTag(id){return `<span class="party ${id}">${id}</span>`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("today").textContent=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.view).classList.add("active")}));
+function metric(label,value,sub=""){return `<div class="card"><div class="muted small">${label}</div><div class="metric">${value}</div><div class="muted small">${sub}</div></div>`}
+function renderOverview(){
+ const e=data.economy;
+ document.getElementById("overviewMetrics").innerHTML=metric("Gross domestic product",money(e.gdp)+"B",`GDP change: ${pct(e.gdpChange)}`)+metric("Inflation",pct(e.inflation),"Annual rate")+metric("Industrial production",pct(e.industrial),"Industrial activity")+metric("Fuel price",money(e.fuel)+"/gal","Average national price");
+ document.getElementById("seatBars").innerHTML=parties.map(p=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;margin-bottom:5px">${partyTag(p.id)} <span>${p.seats} seats · ${(p.seats/475*100).toFixed(1)}%</span></div><div class="bar"><span style="width:${p.seats/475*100}%;background:${p.color}"></span></div></div>`).join("");
+ document.getElementById("latestNews").innerHTML=data.news.slice(-3).reverse().map(n=>`<div class="newsitem"><strong>${esc(n.title)}</strong><span class="muted small">${esc(n.category)} · ${esc(n.date)}</span></div>`).join("")||'<div class="empty">No news items yet.</div>';
+}
+function currentBill(){return data.bills.find(b=>b.id===Number(document.getElementById("billSelect").value))||data.bills[0]}
+function renderAssembly(){
+ const sel=document.getElementById("billSelect"),old=sel.value;
+ sel.innerHTML=data.bills.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join("");
+ if(data.bills.some(b=>String(b.id)===old))sel.value=old;
+ const bill=currentBill();
+ document.getElementById("voteRows").innerHTML=parties.map(p=>{let v=bill?.votes?.[p.id]||{yea:0,nay:0,abstain:0};let not=p.seats-v.yea-v.nay-v.abstain;return `<tr><td>${partyTag(p.id)}<div class="muted small">${p.name}</div></td><td>${p.seats}</td><td><input type="number" min="0" max="${p.seats}" data-party="${p.id}" data-vote="yea" value="${v.yea}"></td><td><input type="number" min="0" max="${p.seats}" data-party="${p.id}" data-vote="nay" value="${v.nay}"></td><td><input type="number" min="0" max="${p.seats}" data-party="${p.id}" data-vote="abstain" value="${v.abstain}"></td><td>${not}</td></tr>`}).join("");
+ document.getElementById("partySeats").innerHTML=parties.map(p=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">${partyTag(p.id)} <span>${p.seats} seats</span></div>`).join("");
+ renderVoteSliders();refreshAssemblySummary();
+}
+function renderVoteSliders(){
+ const bill=currentBill(),host=document.getElementById("voteSliders");
+ if(!bill){host.innerHTML='<div class="empty">Create or select a bill to adjust party votes.</div>';return;}
+ host.innerHTML=parties.map(p=>{
+  const v=bill.votes?.[p.id]||{yea:0,nay:0,abstain:0};
+  const decided=Number(v.yea||0)+Number(v.nay||0);
+  const active=decided>0;
+  const pct=active?(Number(v.yea||0)/decided*100):0;
+  return `<div class="vote-slider-row vote-slider" data-slider-party="${p.id}">
+   <div class="vote-slider-head"><div>${partyTag(p.id)} <span class="muted small">${p.seats} seats</span></div><strong><span data-slider-yea>${v.yea||0}</span> Yea · <span data-slider-nay>${v.nay||0}</span> Nay</strong></div>
+   <input type="range" min="0" max="${decided}" step="1" value="${v.yea||0}" data-vote-slider="${p.id}" ${active?"":"disabled"} aria-label="${p.id} Yea vote share">
+   <div class="vote-slider-stats"><span>Yea: <strong data-slider-yea-stat>${v.yea||0}</strong></span><span>Nay: <strong data-slider-nay-stat>${v.nay||0}</strong></span><span>Abstain: <strong>${v.abstain||0}</strong></span><span>Not voting: <strong>${p.seats-decided-Number(v.abstain||0)}</strong></span><span>${active?pct.toFixed(1)+"% Yea of decided votes":"No Yea/Nay votes entered yet"}</span></div>
+  </div>`;
+ }).join("");
+}
+function refreshAssemblySummary(){
+ const bill=currentBill(),totals=totalsFor(bill),notVoting=parties.reduce((sum,p)=>{const v=bill?.votes?.[p.id]||{};return sum+p.seats-Number(v.yea||0)-Number(v.nay||0)-Number(v.abstain||0)},0);
+ document.getElementById("voteMetrics").innerHTML=metric("Yea votes",totals.yea)+metric("Nay votes",totals.nay)+metric("Abstentions",totals.abstain)+metric("Not voting",notVoting)+metric("Outcome",totals.yea>=238?'<span class="positive">PASSED</span>':"PENDING",`238 yea votes required`);
+ document.getElementById("billResult").innerHTML=bill?`<strong>${esc(bill.title)}</strong><p class="muted small">${esc(bill.description||"No description provided.")}</p><div class="metric">${totals.yea} / 475</div><div class="${totals.yea>=238?'positive':'muted'}">${totals.yea>=238?'PASSED':'Not yet passed'}</div><div class="section"><div class="muted small">Simulated public support</div><strong>${Number(bill.publicSupport??50).toFixed(1)}%</strong><div class="muted small">Estimated caucus support, adjusted by public-opinion shifts:</div><div style="overflow:auto"><table><tbody>${parties.map(p=>`<tr><td>${partyTag(p.id)}</td><td>${Number(bill.caucusSupport?.[p.id]??50).toFixed(1)}% estimated support</td></tr>`).join("")}</tbody></table></div><div class="muted small">These are simulated political-pressure indicators, not actual member votes. Roll-call votes remain manually recorded.</div></div>`:'<div class="empty">Create or select a bill to view its tally.</div>';
+}
+function totalsFor(b){let t={yea:0,nay:0,abstain:0};if(b)parties.forEach(p=>{let v=b.votes?.[p.id]||{};Object.keys(t).forEach(k=>t[k]+=Number(v[k]||0))});return t}
+document.getElementById("voteSliders").addEventListener("input",e=>{
+ const slider=e.target.closest("input[data-vote-slider]");if(!slider)return;
+ const bill=currentBill(),p=parties.find(x=>x.id===slider.dataset.voteSlider);if(!bill||!p)return;
+ const v=bill.votes[p.id]||(bill.votes[p.id]={yea:0,nay:0,abstain:0});
+ const decided=Number(v.yea||0)+Number(v.nay||0),yea=Math.max(0,Math.min(decided,Number(slider.value)||0));
+ v.yea=yea;v.nay=decided-yea;
+ const row=document.querySelector(`[data-slider-party="${p.id}"]`);
+ row.querySelector("[data-slider-yea]").textContent=yea;row.querySelector("[data-slider-nay]").textContent=v.nay;
+ row.querySelector("[data-slider-yea-stat]").textContent=yea;row.querySelector("[data-slider-nay-stat]").textContent=v.nay;
+ const pct=decided?yea/decided*100:0;row.querySelector(".vote-slider-stats span:last-child").textContent=pct.toFixed(1)+"% Yea of decided votes";
+ document.querySelector(`#voteRows input[data-party="${p.id}"][data-vote="yea"]`).value=yea;
+ document.querySelector(`#voteRows input[data-party="${p.id}"][data-vote="nay"]`).value=v.nay;
+ refreshAssemblySummary();
+});
+document.getElementById("voteSliders").addEventListener("change",e=>{if(e.target.matches("input[data-vote-slider]"))save()});
+document.getElementById("addBill").onclick=()=>{let title=document.getElementById("billTitle").value.trim();if(!title)return alert("Enter a bill title.");let b={id:Date.now(),title,description:document.getElementById("billDesc").value,votes:{},publicSupport:50,caucusSupport:{}};parties.forEach(p=>{b.votes[p.id]={yea:0,nay:0,abstain:0};b.caucusSupport[p.id]=50;});data.bills.push(b);document.getElementById("billTitle").value="";document.getElementById("billDesc").value="";save();document.getElementById("billSelect").value=b.id;renderAssembly()};
+document.getElementById("billSelect").onchange=renderAssembly;
+document.getElementById("saveVotes").onclick=()=>{let b=currentBill();if(!b)return alert("Create a bill first.");let vals={};for(let p of parties){vals[p.id]={yea:0,nay:0,abstain:0}}document.querySelectorAll("#voteRows input").forEach(i=>vals[i.dataset.party][i.dataset.vote]=Math.max(0,Number(i.value)||0));for(let p of parties){let sum=vals[p.id].yea+vals[p.id].nay+vals[p.id].abstain;if(sum>p.seats)return alert(`${p.id} has ${sum} votes entered but only ${p.seats} seats.`)}b.votes=vals;save();alert("Roll-call tally saved.")};
+document.getElementById("clearVotes").onclick=()=>{let b=currentBill();if(!b)return;parties.forEach(p=>b.votes[p.id]={yea:0,nay:0,abstain:0});save()};
+function renderEconomy(){let e=data.economy;document.getElementById("economyMetrics").innerHTML=metric("GDP",money(e.gdp)+"B",`Change ${pct(e.gdpChange)}`)+metric("Industrial production",pct(e.industrial))+metric("Manufacturing demand",pct(e.manufacturing))+metric("Consumer spending",money(e.spending))+metric("Inflation",pct(e.inflation))+metric("Fuel price",money(e.fuel)+"/gal");Object.keys(e).forEach(k=>{let el=document.getElementById(k);if(el)el.value=e[k]})}
+document.getElementById("saveEconomy").onclick=()=>{Object.keys(data.economy).forEach(k=>data.economy[k]=Number(document.getElementById(k).value)||0);save();alert("Economic indicators saved.")};
+function renderElections(){document.getElementById("pollBars").innerHTML=parties.map(p=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between">${partyTag(p.id)} <strong>${data.polls[p.id]}%</strong></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,data.polls[p.id]))}%;background:${p.color}"></span></div></div>`).join("");document.getElementById("pollInputs").innerHTML=parties.map(p=>`<div><label>${p.name} (%)</label><input type="number" min="0" max="100" id="poll_${p.id}" value="${data.polls[p.id]}"></div>`).join("");document.getElementById("provinceRows").innerHTML=data.provinces.map((p,i)=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td><td><select data-prov="${i}">${["CRP Support","Lean CRP","CIP Support","Battleground","LLC Support","SPQ Support","NGP Support","Unclassified"].map(x=>`<option ${p[2]===x?"selected":""}>${x}</option>`).join("")}</select></td></tr>`).join("")}
+document.getElementById("savePolls").onclick=()=>{parties.forEach(p=>data.polls[p.id]=Math.max(0,Math.min(100,Number(document.getElementById("poll_"+p.id).value)||0)));save();alert("Polling averages saved.")};
+document.getElementById("saveProvinces").onclick=()=>{document.querySelectorAll("[data-prov]").forEach(s=>data.provinces[Number(s.dataset.prov)][2]=s.value);save();alert("Provincial classifications saved.")};
+function renderNews(){document.getElementById("newsList").innerHTML=data.news.slice().reverse().map(n=>`<div class="newsitem"><div style="display:flex;justify-content:space-between;gap:12px"><div><span class="pill">${esc(n.category)}</span> <span class="muted small">${esc(n.date)}</span><strong style="margin-top:7px">${esc(n.title)}</strong><div>${esc(n.body)}</div></div><button class="btn danger" data-del="${n.id}">Delete</button></div></div>`).join("")||'<div class="empty">No published reports.</div>';document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{data.news=data.news.filter(n=>n.id!==Number(b.dataset.del));save()})}
+document.getElementById("publishNews").onclick=()=>{let title=document.getElementById("newsTitle").value.trim(),body=document.getElementById("newsBody").value.trim();if(!title||!body)return alert("Enter both a headline and story.");data.news.push({id:Date.now(),title,body,category:document.getElementById("newsCategory").value,date:new Date().toLocaleDateString()});document.getElementById("newsTitle").value="";document.getElementById("newsBody").value="";save();alert("News item published to the local archive.")};
+document.getElementById("exportData").onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="quamien-simulator-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importData").onclick=()=>{let f=document.getElementById("importFile").files[0];if(!f)return alert("Choose a JSON backup first.");let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.economy||!d.bills||!d.polls||!d.news)throw Error();data=d;ensureOpinion();save();alert("Backup imported.")}catch(e){alert("That file does not look like a Quamien Simulator backup.")}};r.readAsText(f)};
+document.getElementById("resetData").onclick=()=>{if(confirm("Replace all current simulator data with the original sample data?")){data=structuredClone(sample);save();alert("Sample data restored.")}};
+
+
+function ensureHeadlinePolls(){
+ data.news=data.news||[];
+ data.headlinePolls=data.headlinePolls||{};
+ data.news.forEach(n=>{
+  if(!data.headlinePolls[n.id])data.headlinePolls[n.id]={favorable:33.3,unfavorable:33.3,neutral:33.4,sampleSize:1200};
+ });
+}
+function renderHeadlinePoll(){
+ ensureHeadlinePolls();
+ const sel=document.getElementById("headlinePollSelect");
+ const previous=sel.value;
+ sel.innerHTML=data.news.map(n=>`<option value="${n.id}">${esc(n.title)}</option>`).join("");
+ if(data.news.some(n=>String(n.id)===previous))sel.value=previous;
+ const item=data.news.find(n=>n.id===Number(sel.value));
+ const display=document.getElementById("headlinePollDisplay");
+ if(!item){
+  display.innerHTML='<div class="empty">No news headlines are available. Publish a report in the Newsroom first.</div>';
+  ["headlineFavorable","headlineUnfavorable","headlineNeutral","headlineSampleSize"].forEach(id=>document.getElementById(id).value="");
+  updateHeadlineSliderDisplay();
+  return;
+ }
+ const poll=data.headlinePolls[item.id];
+ document.getElementById("headlineFavorable").value=poll.favorable;
+ document.getElementById("headlineNeutral").value=poll.neutral;
+ document.getElementById("headlineUnfavorable").value=poll.unfavorable;
+ document.getElementById("headlineSampleSize").value=poll.sampleSize;
+ updateHeadlineSliderDisplay();
+ display.innerHTML=`<strong>${esc(item.title)}</strong><div class="muted small">${esc(item.category||"News")} · ${esc(item.date||"")}</div>
+ <div class="section">${[
+  ["Favorable",poll.favorable,"#55c59a"],["Unfavorable",poll.unfavorable,"#ef7979"],["Neutral / unsure",poll.neutral,"#9aabc0"]
+ ].map(([label,value,color])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${label}</span><strong>${Number(value).toFixed(1)}%</strong></div><div class="bar"><span style="width:${clamp(value)}%;background:${color}"></span></div></div>`).join("")}</div>
+ <div class="muted small">Survey sample: ${Number(poll.sampleSize).toLocaleString()} respondents</div>`;
+}
+function updateHeadlineSliderDisplay(){
+ const favorable=Number(document.getElementById("headlineFavorable").value)||0;
+ const neutral=Number(document.getElementById("headlineNeutral").value)||0;
+ const safeNeutral=Math.min(neutral,100-favorable);
+ const unfavorable=Math.max(0,Math.round((100-favorable-safeNeutral)*10)/10);
+ document.getElementById("headlineNeutral").max=(100-favorable).toFixed(1);
+ document.getElementById("headlineNeutral").value=safeNeutral;
+ document.getElementById("headlineUnfavorable").value=unfavorable;
+ document.getElementById("headlineFavorableValue").textContent=favorable.toFixed(1)+"%";
+ document.getElementById("headlineNeutralValue").textContent=safeNeutral.toFixed(1)+"%";
+ document.getElementById("headlineUnfavorableValue").textContent=unfavorable.toFixed(1)+"%";
+ document.getElementById("headlineUnfavorableBar").style.width=unfavorable+"%";
+}
+["headlineFavorable","headlineNeutral"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{
+ updateHeadlineSliderDisplay();
+ const f=Number(document.getElementById("headlineFavorable").value)||0;
+ const n=Number(document.getElementById("headlineNeutral").value)||0;
+ const u=Math.max(0,100-f-n);
+ const display=document.getElementById("headlinePollDisplay");
+ const item=data.news.find(x=>x.id===Number(document.getElementById("headlinePollSelect").value));
+ if(item)display.innerHTML=`<strong>${esc(item.title)}</strong><div class="muted small">Live preview · unsaved changes</div><div class="section">${[["Favorable",f,"#55c59a"],["Unfavorable",u,"#ef7979"],["Neutral / unsure",n,"#9aabc0"]].map(([label,value,color])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>${label}</span><strong>${value.toFixed(1)}%</strong></div><div class="bar"><span style="width:${clamp(value)}%;background:${color}"></span></div></div>`).join("")}</div>`;
+}));
+document.getElementById("headlinePollSelect").onchange=renderHeadlinePoll;
+document.getElementById("saveHeadlinePoll").onclick=()=>{
+ ensureHeadlinePolls();
+ const id=Number(document.getElementById("headlinePollSelect").value);
+ const item=data.news.find(n=>n.id===id);
+ if(!item)return alert("Publish a news headline first.");
+ const favorable=Number(document.getElementById("headlineFavorable").value);
+ const neutral=Number(document.getElementById("headlineNeutral").value);
+ const unfavorable=Math.max(0,Math.round((100-favorable-neutral)*10)/10);
+ const sampleSize=Math.floor(Number(document.getElementById("headlineSampleSize").value));
+ if(!Number.isFinite(favorable)||!Number.isFinite(neutral)||favorable<0||neutral<0||favorable+neutral>100)
+  return alert("Favorable and neutral responses cannot exceed 100% combined.");
+ if(!Number.isFinite(sampleSize)||sampleSize<1)return alert("Enter a valid sample size.");
+ data.headlinePolls[id]={favorable,unfavorable,neutral,sampleSize};
+ save();
+ alert("Public reaction poll saved for this headline.");
+};
+function renderOpinion(){
+ ensureOpinion();renderHeadlinePoll();
+ document.getElementById("opinionMetrics").innerHTML=metric("Respondents",data.opinion.sampleSize.toLocaleString())+metric("Survey wave","Cycle "+(data.opinion.wave||data.cycle))+metric("Active news events",data.events.filter(e=>e.remaining>0).length)+metric("National poll change","Live","Updated by event-cycle impacts");
+ document.getElementById("opinionNational").innerHTML=parties.map(p=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between">${partyTag(p.id)} <strong id="opinionPollValue_${p.id}">${Number(data.polls[p.id]).toFixed(1)}%</strong></div><input aria-label="${p.id} national polling share" type="range" min="0" max="100" step=".1" value="${data.polls[p.id]}" data-opinion-poll="${p.id}"><div class="bar"><span id="opinionPollBar_${p.id}" style="width:${clamp(data.polls[p.id])}%;background:${p.color}"></span></div></div>`).join("")+
+ `<p class="muted small">Adjust a party's polling share; the remaining parties automatically redistribute proportionally so the national total stays at 100%.</p><div class="toolbar"><button class="btn secondary" id="saveOpinionPollSliders">Save national polling adjustments</button></div>`;
+ document.querySelectorAll("[data-opinion-poll]").forEach(slider=>slider.addEventListener("input",()=>{
+  const id=slider.dataset.opinionPoll,desired=Number(slider.value),others=parties.filter(p=>p.id!==id),remaining=100-desired;
+  const oldTotal=others.reduce((sum,p)=>sum+Math.max(0,Number(data.polls[p.id]||0)),0);
+  data.polls[id]=desired;
+  others.forEach(p=>data.polls[p.id]=oldTotal>0?remaining*Math.max(0,Number(data.polls[p.id]||0))/oldTotal:remaining/others.length);
+  parties.forEach(p=>{
+   document.getElementById("opinionPollValue_"+p.id).textContent=Number(data.polls[p.id]).toFixed(1)+"%";
+   document.getElementById("opinionPollBar_"+p.id).style.width=clamp(data.polls[p.id])+"%";
+   const input=document.querySelector(`[data-opinion-poll="${p.id}"]`);if(input&&p.id!==id)input.value=data.polls[p.id];
+  });
+ }));
+ const saveOpinion=document.getElementById("saveOpinionPollSliders");
+ if(saveOpinion)saveOpinion.onclick=()=>{save();alert("National polling adjustments saved. Total support remains 100%.")};
+ const sel=document.getElementById("opinionBillSelect"),old=sel.value;
+ sel.innerHTML=data.bills.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join("");
+ if(data.bills.some(b=>String(b.id)===old))sel.value=old;
+ const bill=data.bills.find(b=>b.id===Number(sel.value));
+ document.getElementById("opinionBillSummary").innerHTML=bill?renderLegislativeSupportMeter(bill):'<div class="empty">Create a bill in the National Assembly to track public support.</div>';
+ if(bill){
+  const sentimentSlider=document.getElementById("billPublicSentiment");
+  const updateSentimentPreview=()=>{const v=Number(sentimentSlider.value);document.getElementById("billPublicSentimentLabel").textContent=v.toFixed(1)+"%";document.getElementById("billPublicSentimentBar").style.width=v+"%";};
+  sentimentSlider.addEventListener("input",updateSentimentPreview);
+  document.getElementById("saveBillPublicSentiment").onclick=()=>{bill.publicSentiment=Number(sentimentSlider.value);save();};
+ }
+ document.getElementById("opinionSample").textContent=Number(data.opinion.sampleSize).toLocaleString()+" respondents";
+ document.getElementById("opinionWave").textContent="Cycle "+(data.opinion.wave||data.cycle);
+ renderDemographicTable();
+}
+function renderLegislativeSupportMeter(bill){
+ // Metric 1: national polling-weighted party alignment.
+ const partyRows=parties.map(p=>{
+  const v=bill.votes?.[p.id]||{yea:0,nay:0,abstain:0};
+  const decided=Number(v.yea||0)+Number(v.nay||0);
+  const stance=decided>0?Number(v.yea||0)/decided*100:Number(bill.caucusSupport?.[p.id]??50);
+  const publicShare=Math.max(0,Number(data.polls?.[p.id]||0));
+  return {id:p.id,stance,publicShare,yea:Number(v.yea||0),nay:Number(v.nay||0),abstain:Number(v.abstain||0)};
+ });
+ const pollTotal=partyRows.reduce((a,r)=>a+r.publicShare,0)||100;
+ const pollingAlignment=partyRows.reduce((a,r)=>a+r.publicShare*r.stance/100,0)/pollTotal*100;
+
+ // Metric 2: recorded Assembly roll-call support among votes cast.
+ const totals=partyRows.reduce((a,r)=>({yea:a.yea+r.yea,nay:a.nay+r.nay,abstain:a.abstain+r.abstain}),{yea:0,nay:0,abstain:0});
+ const cast=totals.yea+totals.nay;
+ const rollCallSupport=cast>0?totals.yea/cast*100:pollingAlignment;
+
+ // Metric 3: explicit issue-specific public sentiment, independent of party preference.
+ const sentimentBase=clamp(Number(bill.publicSentiment??50));
+ const eventAdjustment=Number(bill.publicSupportAdjustment??(Number(bill.publicSupport??50)-50));
+ const publicSentiment=clamp(sentimentBase+eventAdjustment);
+
+ const support=clamp(pollingAlignment*.40+rollCallSupport*.30+publicSentiment*.30);
+ bill.generatedPublicSupport=Math.round(support*10)/10;
+ return `<div class="support-meter">
+  <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><div class="muted small">Generated national public support</div><div class="metric">${support.toFixed(1)}%</div></div><div class="muted small">Three-factor model · weighted estimate</div></div>
+  <div class="bar section" style="height:16px"><span style="width:${support}%;background:${support>=50?'#70c78c':'#e3ad63'}"></span></div>
+  <div style="display:flex;justify-content:space-between" class="muted small"><span>Opposition ${(100-support).toFixed(1)}%</span><span>Support ${support.toFixed(1)}%</span></div>
+  <div class="grid three section">
+   <div class="metric-card"><div class="muted small">Party polling alignment</div><strong>${pollingAlignment.toFixed(1)}%</strong><div class="muted small">40% weight</div></div>
+   <div class="metric-card"><div class="muted small">Assembly roll-call</div><strong>${rollCallSupport.toFixed(1)}%</strong><div class="muted small">30% weight</div></div>
+   <div class="metric-card"><div class="muted small">Public sentiment</div><strong id="billSentimentValue">${publicSentiment.toFixed(1)}%</strong><div class="muted small">30% weight</div></div>
+  </div>
+  <div class="card section">
+   <strong>Public sentiment toward this legislation</strong>
+   <p class="muted small">Adjust the simulated share of the public expressing support for this specific policy, independent of party affiliation. The remaining share is treated as neutral or opposed in the overall sentiment estimate.</p>
+   <div style="display:flex;justify-content:space-between;gap:12px"><label for="billPublicSentiment">Issue-specific sentiment</label><strong id="billPublicSentimentLabel">${sentimentBase.toFixed(1)}%</strong></div>
+   <input id="billPublicSentiment" type="range" min="0" max="100" step=".5" value="${sentimentBase}">
+   <div class="bar"><span id="billPublicSentimentBar" style="width:${sentimentBase}%;background:#70c78c"></span></div>
+   <div class="toolbar"><button class="btn secondary" id="saveBillPublicSentiment">Save public sentiment</button></div>
+   <p class="muted small">Existing event-driven public-support adjustments: ${eventAdjustment>=0?"+":""}${eventAdjustment.toFixed(1)} points. Applied to the sentiment input before the final calculation.</p>
+  </div>
+  <div class="section"><strong class="small">How each party's public base aligns</strong>
+   <div style="overflow:auto"><table><thead><tr><th>Party</th><th>National polling</th><th>Recorded caucus support</th><th>Vote record</th></tr></thead><tbody>
+   ${partyRows.map(r=>`<tr><td>${partyTag(r.id)}</td><td>${r.publicShare.toFixed(1)}%</td><td>${r.stance.toFixed(1)}%</td><td>${r.yea} yea · ${r.nay} nay · ${r.abstain} abstain</td></tr>`).join("")}
+   </tbody></table></div>
+   <p class="muted small">Assembly total: ${totals.yea} yea · ${totals.nay} nay · ${totals.abstain} abstain. Roll-call support excludes abstentions. If no roll-call votes are recorded, the polling-alignment estimate is used for that component.</p>
+  </div>
+  <p class="muted small">Simulation estimate, not a real survey. Formula: (party polling alignment × 40%) + (recorded roll-call support × 30%) + (public sentiment × 30%).</p>
+ </div>`;
+}
+function renderDemographicTable(){
+ const dim=document.getElementById("demographicDimension").value;
+ const billId=document.getElementById("opinionBillSelect").value;
+ const groups=weightedGroupSupport(dim,billId);
+ document.getElementById("demographicTable").innerHTML=`<table><thead><tr><th>Group</th><th>Respondents</th>${parties.map(p=>`<th>${p.id}</th>`).join("")}<th>Bill support</th></tr></thead><tbody>${groups.map(g=>`<tr><td><strong>${esc(g.name)}</strong></td><td>${g.n.toLocaleString()}</td>${parties.map(p=>`<td>${Number(g.parties[p.id]).toFixed(1)}%</td>`).join("")}<td><strong>${Number(g.billSupport??50).toFixed(1)}%</strong></td></tr>`).join("")}</tbody></table><p class="muted small">Respondent counts are illustrative subgroup sample allocations. Party columns show within-group party preference. Bill support is shown for the selected bill, or the general baseline when no bill is selected.</p>`;
+}
+document.getElementById("demographicDimension").onchange=renderDemographicTable;
+document.getElementById("opinionBillSelect").onchange=renderOpinion;
+
+// EVENT CYCLE ENGINE — one-time impacts apply at publication; ongoing impacts apply per cycle.
+function num(id){return Number(document.getElementById(id).value)||0}
+function clamp(v,min=0,max=100){return Math.max(min,Math.min(max,v))}
+function normalizePolls(changes){
+ let raw={};parties.forEach(p=>raw[p.id]=Math.max(0,Number(data.polls[p.id]||0)+(changes[p.id]||0)));
+ let total=Object.values(raw).reduce((a,b)=>a+b,0);
+ if(total<=0){parties.forEach(p=>raw[p.id]=0);raw.CRP=100;total=100}
+ parties.forEach(p=>data.polls[p.id]=Math.round(raw[p.id]/total*1000)/10);
+ let diff=Math.round((100-Object.values(data.polls).reduce((a,b)=>a+b,0))*10)/10;
+ data.polls.CRP=Math.round((data.polls.CRP+diff)*10)/10;
+}
+function applyEconomy(x){
+ let e=data.economy;
+ e.gdpChange=Number(e.gdpChange||0)+(x.gdp||0);
+ e.inflation=clamp(Number(e.inflation||0)+(x.inflation||0),-20,100);
+ e.industrial=clamp(Number(e.industrial||0)+(x.industrial||0),0,100);
+ e.manufacturing=clamp(Number(e.manufacturing||0)+(x.manufacturing||0),0,100);
+ e.spending=Math.max(0,Number(e.spending||0)+(x.spending||0));
+ e.fuel=Math.max(0,Number(e.fuel||0)+(x.fuel||0));
+}
+function renderEvents(){
+ document.getElementById("cycleMetrics").innerHTML=metric("Simulation cycle",data.cycle)+metric("Active events",data.events.filter(e=>e.remaining>0).length)+metric("Published event reports",data.events.length)+metric("Polling total",Object.values(data.polls).reduce((a,b)=>a+Number(b||0),0).toFixed(1)+"%");
+ document.getElementById("cycleNumber").textContent="Cycle "+data.cycle;
+ const eventBill=document.getElementById("eventBillSelect"),eventOld=eventBill.value;
+ eventBill.innerHTML='<option value="">No specific bill</option>'+data.bills.map(b=>`<option value="${b.id}">${esc(b.title)}</option>`).join("");
+ if(data.bills.some(b=>String(b.id)===eventOld))eventBill.value=eventOld;
+ document.getElementById("eventPollInputs").innerHTML=parties.map(p=>`<div><label>${p.id} polling shift (points)</label><input id="pollShift_${p.id}" type="number" step=".1" value="0"></div>`).join("");
+ document.getElementById("eventOngoingPollInputs").innerHTML=parties.map(p=>`<div><label>${p.id} polling shift / cycle</label><input id="onPollShift_${p.id}" type="number" step=".1" value="0"></div>`).join("");
+ let active=data.events.filter(e=>e.remaining>0);
+ document.getElementById("activeEvents").innerHTML=active.map(e=>`<div class="newsitem"><strong>${esc(e.title)}</strong><span class="muted small">${esc(e.category)} · ${e.remaining} cycle(s) remaining</span><div class="muted small">${esc(e.body)}</div><div class="toolbar"><button class="btn secondary" data-end-event="${e.id}">Resolve event</button><button class="btn danger" data-delete-event="${e.id}">Delete & reverse effects</button></div></div>`).join("")||'<div class="empty">No active developing events.</div>';
+ document.querySelectorAll("[data-end-event]").forEach(b=>b.onclick=()=>{let ev=data.events.find(x=>x.id===Number(b.dataset.endEvent));if(ev){ev.remaining=0;data.news.push({id:Date.now(),category:"Government Statement",title:"Event resolved: "+ev.title,body:"The event has been marked resolved in the simulation.",date:new Date().toLocaleDateString()});save()}});
+document.querySelectorAll("[data-delete-event]").forEach(b=>b.onclick=()=>deleteEventAndReverse(b.dataset.deleteEvent));
+ document.getElementById("eventHistory").innerHTML=data.events.slice().reverse().map(e=>`<div class="newsitem"><strong>${esc(e.title)}</strong><span class="muted small">${esc(e.category)} · Published cycle ${e.started} · ${e.remaining>0?e.remaining+" cycles remaining":"Concluded"}</span><div>${esc(e.body)}</div><div class="muted small">Immediate effects: GDP ${e.immediate.gdp>=0?"+":""}${e.immediate.gdp} pts · Inflation ${e.immediate.inflation>=0?"+":""}${e.immediate.inflation} pts · Fuel ${e.immediate.fuel>=0?"+":""}Π${e.immediate.fuel}${e.targetBillId?` · Bill support ${e.billImmediate>=0?"+":""}${e.billImmediate} pts`:""}</div><div class="toolbar"><button class="btn danger" data-delete-event="${e.id}">Delete & reverse effects</button></div></div>`).join("")||'<div class="empty">No event history yet.</div>';
+}
+document.getElementById("publishEvent").onclick=()=>{
+ let title=document.getElementById("eventTitle").value.trim(),body=document.getElementById("eventBody").value.trim();
+ if(!title||!body)return alert("Enter an event headline and report.");
+ let immediate={gdp:num("imGDP"),inflation:num("imInflation"),industrial:num("imIndustrial"),manufacturing:num("imManufacturing"),spending:num("imSpending"),fuel:num("imFuel")};
+ let ongoing={gdp:num("onGDP"),inflation:num("onInflation"),fuel:num("onFuel")};
+ let pollChanges={},ongoingPollChanges={};parties.forEach(p=>{pollChanges[p.id]=num("pollShift_"+p.id);ongoingPollChanges[p.id]=num("onPollShift_"+p.id)});
+ let targetBillId=Number(document.getElementById("eventBillSelect").value)||null;
+ let billImmediate=num("billSupportImmediate"),billOngoing=num("billSupportOngoing");
+ let duration=Math.max(1,Math.min(20,Math.floor(num("eventDuration")||1)));
+ let rollbackSnapshot=captureEventRollback();
+ applyEconomy(immediate);normalizePolls(pollChanges);applyOpinionShift(pollChanges);
+ if(targetBillId){
+  let target=data.bills.find(b=>b.id===targetBillId);
+  if(target){
+   target.publicSupport=clamp(Number(target.publicSupport??50)+billImmediate);
+   target.caucusSupport=target.caucusSupport||{};
+   parties.forEach(p=>target.caucusSupport[p.id]=clamp(Number(target.caucusSupport[p.id]??50)+pollChanges[p.id]*0.35+billImmediate*0.15));
+   Object.values(data.opinion.dimensions).forEach(groups=>groups.forEach((g,i)=>{
+    g.billSupportByBill=g.billSupportByBill||{};
+    if(typeof g.billSupportByBill[target.id]!=="number")g.billSupportByBill[target.id]=clamp(50+(i%4-1.5)*2);
+    g.billSupportByBill[target.id]=clamp(g.billSupportByBill[target.id]+billImmediate);
+   }));
+  }
+ }
+ let eventId=Date.now(),newsId=eventId+1;
+ let ev={id:eventId,newsId,title,body,category:document.getElementById("eventCategory").value,started:data.cycle,remaining:duration,immediate,ongoing,pollChanges,ongoingPollChanges,targetBillId,billImmediate,billOngoing,rollbackSnapshot};
+ data.events.push(ev);
+ data.news.push({id:newsId,title,body,category:ev.category,date:new Date().toLocaleDateString()});
+ save();alert("Event published. Its immediate economic and polling effects have been applied.");
+};
+document.getElementById("advanceCycle").onclick=()=>{
+ if(!confirm("Advance from cycle "+data.cycle+" to cycle "+(data.cycle+1)+"? Ongoing effects from active events will be applied."))return;
+ data.cycle++;
+ let applied=0;
+ data.events.filter(e=>e.remaining>0).forEach(e=>{
+  applyEconomy(e.ongoing);normalizePolls(e.ongoingPollChanges||{});applyOpinionShift(e.ongoingPollChanges||{});
+  if(e.targetBillId&&e.billOngoing){
+   let b=data.bills.find(x=>x.id===e.targetBillId);
+   if(b){
+    b.publicSupport=clamp(Number(b.publicSupport??50)+e.billOngoing);
+    b.caucusSupport=b.caucusSupport||{};
+    parties.forEach(p=>b.caucusSupport[p.id]=clamp(Number(b.caucusSupport[p.id]??50)+(e.ongoingPollChanges?.[p.id]||0)*0.35+e.billOngoing*0.15));
+    Object.values(data.opinion.dimensions).forEach(groups=>groups.forEach((g,i)=>{
+     g.billSupportByBill=g.billSupportByBill||{};
+     if(typeof g.billSupportByBill[b.id]!=="number")g.billSupportByBill[b.id]=clamp(50+(i%4-1.5)*2);
+     g.billSupportByBill[b.id]=clamp(g.billSupportByBill[b.id]+e.billOngoing);
+    }));
+   }
+  }
+  e.remaining--;applied++;
+  if(e.remaining===0)data.news.push({id:Date.now()+Math.random(),category:"Politics",title:"Developing story concludes: "+e.title,body:"The event's scheduled simulation effects have ended. Its lasting economic and political consequences remain reflected in national indicators.",date:new Date().toLocaleDateString()});
+ });
+ data.opinion.wave=data.cycle;
+ save();alert("Cycle "+data.cycle+" advanced. Ongoing effects applied for "+applied+" active event(s).");
+};
+
+
+// QPORTAL NEWS & DASHBOARD EXTENSION
+data.worldNews = data.worldNews || [];
+data.worldImpactHistory = data.worldImpactHistory || [];
+data.worldImpactHistory.forEach(h=>{if(!h.storyKey)h.storyKey=String(h.url||h.title||"").trim().toLowerCase().replace(/\/+$/,"")});
+function qClampEffect(id){
+ const el=document.getElementById(id);
+ if(!el)throw new Error("Missing effect input: "+id);
+ const v=Number(el.value)||0;
+ return Math.max(-5,Math.min(5,v));
+}
+function qBuildPollInputs(){
+ const html=parties.map(p=>`<div><label>${p.id} polling shift (pp)</label><input type="number" step=".1" value="0" id="qPoll_${p.id}"></div>`).join("");
+ document.getElementById("qNewsPollInputs").innerHTML=html;
+ document.getElementById("wNewsPollInputs").innerHTML=parties.map(p=>`<div><label>${p.id} polling shift (pp)</label><input type="number" step=".1" value="0" id="wPoll_${p.id}"></div>`).join("");
+}
+function qApplyImpact(econ,pollChanges){
+ const e=data.economy;
+ e.gdpChange=Number(e.gdpChange||0)+(econ.gdp||0);
+ e.inflation=clamp(Number(e.inflation||0)+(econ.inflation||0),-20,100);
+ e.industrial=clamp(Number(e.industrial||0)+(econ.industrial||0),0,100);
+ e.manufacturing=clamp(Number(e.manufacturing||0)+(econ.manufacturing||0),0,100);
+ e.spending=Math.max(0,Number(e.spending||0)*(1+(econ.spending||0)/100));
+ e.fuel=Math.max(0,Number(e.fuel||0)*(1+(econ.fuel||0)/100));
+ normalizePolls(pollChanges||{});
+ applyOpinionShift(pollChanges||{});
+}
+function qReadEconomy(prefix){
+ // World-news controls use lowercase IDs (wgdp, winflation, ...);
+ // domestic-news controls use the qnGDP / qnInflation naming convention.
+ const ids=prefix==="w"
+  ? {gdp:"wgdp",inflation:"winflation",industrial:"windustrial",manufacturing:"wmanufacturing",spending:"wspending",fuel:"wfuel"}
+  : {gdp:prefix+"GDP",inflation:prefix+"Inflation",industrial:prefix+"Industrial",manufacturing:prefix+"Manufacturing",spending:prefix+"Spending",fuel:prefix+"Fuel"};
+ return {
+  gdp:qClampEffect(ids.gdp),inflation:qClampEffect(ids.inflation),
+  industrial:qClampEffect(ids.industrial),manufacturing:qClampEffect(ids.manufacturing),
+  spending:qClampEffect(ids.spending),fuel:qClampEffect(ids.fuel)
+ };
+}
+function qReadPolls(prefix){
+ const out={};parties.forEach(p=>out[p.id]=Number(document.getElementById(prefix+p.id).value)||0);return out;
+}
+function qStoryKey(s){return String(s.url||s.title||"").trim().toLowerCase().replace(/\/+$/,"")}
+function qStoryApplied(s){const k=qStoryKey(s);return (data.worldImpactHistory||[]).some(h=>h.storyKey===k||(h.url&&s.url&&h.url===s.url))}
+function qUpdateWorldImpactButton(){const i=document.getElementById("worldImpactStory").value,s=i===""?null:data.worldNews[Number(i)],b=document.getElementById("applyWorldImpact");if(b){b.disabled=!s||qStoryApplied(s);b.textContent=s&&qStoryApplied(s)?"Impact already applied":"Apply selected story's effects"}}
+function qRenderWorldNews(){
+ const host=document.getElementById("worldNewsList"),sel=document.getElementById("worldImpactStory"),prev=sel.value,filter=document.getElementById("worldNewsCategory")?.value||"all",all=data.worldNews||[],list=all.filter(n=>filter==="all"||n.categoryKey===filter);
+ if(!list.length){host.innerHTML='<div class="empty">'+(all.length?'No headlines match this category.':'No international stories added yet. Add a headline above.')+'</div>';sel.innerHTML='<option value="">No matching headlines</option>';qUpdateWorldImpactButton();return}
+ host.innerHTML=list.map(n=>{const i=all.indexOf(n),done=qStoryApplied(n);return `<div class="qp-news-item"><span class="qp-tag">${esc(n.category||n.source||"International")}</span> <span class="muted small">${esc(n.date||"")}</span><h4>${esc(n.title)}</h4><p class="small">${esc(n.description||"Open the original report for full details.")}</p><div class="muted small">${esc(n.source||"World news")}</div><a href="${esc(n.url||"#")}" target="_blank" rel="noopener noreferrer" style="color:#b9aaff">Read original report ↗</a><div class="toolbar"><button class="btn secondary" data-world-select="${i}">Select for impact assessment</button>${done?'<span class="pill">Impact already applied</span>':''}${n.manual?`<button class="btn danger" data-world-delete="${i}">Delete story</button>`:''}</div></div>`}).join("");
+ sel.innerHTML='<option value="">Choose a world news story</option>'+list.map(n=>{const i=all.indexOf(n);return `<option value="${i}">${esc(n.title)}${qStoryApplied(n)?" · applied":""}</option>`}).join("");
+ if(list.some(n=>String(all.indexOf(n))===prev))sel.value=prev;
+ document.querySelectorAll("[data-world-select]").forEach(b=>b.onclick=()=>{sel.value=b.dataset.worldSelect;sel.scrollIntoView({behavior:"smooth",block:"center"});qUpdateWorldImpactButton()});
+ document.querySelectorAll("[data-world-delete]").forEach(b=>b.onclick=()=>{const idx=Number(b.dataset.worldDelete),story=data.worldNews[idx];if(!story||!confirm("Delete this manually entered story?"))return;if(qStoryApplied(story))return alert("This story already has an applied impact. Delete its impact history entry first.");data.worldNews.splice(idx,1);qRenderWorldNews();save();qRenderDashboard()});
+ qUpdateWorldImpactButton();
+}
+async function qFetchWorldNews(){
+ const status=document.getElementById("worldNewsStatus");
+ const cat=document.getElementById("worldNewsCategory")?.value||"all";
+ const hours=Number(document.getElementById("worldNewsWindow")?.value||72);
+ status.textContent="Loading international headlines…";
+ try{
+  const response=await fetch(`/.netlify/functions/worldnews?category=${encodeURIComponent(cat)}&hours=${encodeURIComponent(hours)}`,{cache:"no-store"});
+  if(!response.ok)throw new Error("News service returned HTTP "+response.status);
+  const payload=await response.json();
+  if(!Array.isArray(payload.articles)||!payload.articles.length)throw new Error(payload.error||"No headlines were returned");
+  data.worldNews=payload.articles;
+  data.worldNewsFetchedAt=new Date().toISOString();
+  qRenderWorldNews();save();qRenderDashboard();
+  status.textContent=`Loaded ${payload.articles.length} headlines · ${payload.source||"International news"} · ${new Date().toLocaleString()}`;
+ }catch(e){
+  status.textContent="World News is temporarily unavailable: "+(e?.message||"connection error")+". Saved headlines have been kept. Make sure this site was deployed with the included Netlify function.";
+ }
+}
+function renderNews(){
+ const host=document.getElementById("newsList");
+ host.innerHTML=(data.news||[]).slice().reverse().map(n=>`<div class="newsitem"><div style="display:flex;justify-content:space-between;gap:12px"><div><span class="pill">${esc(n.category)}</span> <span class="muted small">${esc(n.date)}</span><div class="qp-location">${esc(n.location||"Location not specified")}</div><strong style="margin-top:7px">${esc(n.title)}</strong><div>${esc(n.body)}</div>${n.effectsApplied?'<div class="muted small positive">Economic and polling effects applied</div>':''}</div><button class="btn danger" data-del="${n.id}">Delete</button></div></div>`).join("")||'<div class="empty">No published Quamienian reports.</div>';
+ document.querySelectorAll("#newsList [data-del]").forEach(b=>b.onclick=()=>{data.news=data.news.filter(n=>n.id!==Number(b.dataset.del));save()});
+ const impactHost=document.getElementById("worldImpactHistory");
+ impactHost.innerHTML=(data.worldImpactHistory||[]).slice().reverse().map(h=>`<div class="newsitem" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="min-width:0;flex:1"><strong>${esc(h.title)}</strong><div class="muted small">${esc(h.date)} · GDP ${Number(h.econ?.gdp||0)>=0?"+":""}${Number(h.econ?.gdp||0)} pp · Inflation ${Number(h.econ?.inflation||0)>=0?"+":""}${Number(h.econ?.inflation||0)} pp · Spending ${Number(h.econ?.spending||0)>=0?"+":""}${Number(h.econ?.spending||0)}% · Fuel ${Number(h.econ?.fuel||0)>=0?"+":""}${Number(h.econ?.fuel||0)}%</div><div class="muted small">Industrial ${Number(h.econ?.industrial||0)>=0?"+":""}${Number(h.econ?.industrial||0)} pp · Manufacturing ${Number(h.econ?.manufacturing||0)>=0?"+":""}${Number(h.econ?.manufacturing||0)} pp</div></div><button class="btn danger" type="button" data-delete-world-impact="${h.id}" aria-label="Delete applied impact">Delete</button></div>`).join("")||'<div class="empty">No international news impacts have been applied.</div>';
+ impactHost.querySelectorAll("[data-delete-world-impact]").forEach(btn=>btn.addEventListener("click",()=>{
+   const id=Number(btn.getAttribute("data-delete-world-impact"));
+   const item=(data.worldImpactHistory||[]).find(h=>Number(h.id)===id);
+   if(!item)return;
+   if(!confirm("Delete this applied-impact history entry? This removes the record only; it does not reverse the economic or polling changes already applied."))return;
+   data.worldImpactHistory=data.worldImpactHistory.filter(h=>Number(h.id)!==id);
+   save();
+   renderNews();
+   qRenderWorldNews();
+ }));
+}
+document.getElementById("publishNews").onclick=()=>{
+ const title=document.getElementById("newsTitle").value.trim(),body=document.getElementById("newsBody").value.trim();
+ if(!title||!body)return alert("Enter both a headline and story.");
+ const econ=qReadEconomy("qn"),poll=qReadPolls("qPoll_");
+ qApplyImpact(econ,poll);
+ data.news.push({id:Date.now(),title,body,location:document.getElementById("newsLocation").value.trim(),category:document.getElementById("newsCategory").value,date:new Date().toLocaleDateString(),effectsApplied:true,effects:{econ,poll},cycle:data.cycle});
+ ["newsTitle","newsBody","newsLocation"].forEach(id=>document.getElementById(id).value="");
+ ["qnGDP","qnInflation","qnIndustrial","qnManufacturing","qnSpending","qnFuel"].forEach(id=>document.getElementById(id).value=0);
+ parties.forEach(p=>document.getElementById("qPoll_"+p.id).value=0);
+ save();alert("Quamienian news published. Its economic and polling effects have been applied.");
+};
+document.getElementById("applyWorldImpact").onclick=()=>{
+ const idx=document.getElementById("worldImpactStory").value;
+ if(idx==="")return alert("Select an international story first.");
+ const story=data.worldNews[Number(idx)];
+ if(!story)return alert("That story is no longer available.");
+ const storyKey=qStoryKey(story);
+ if(qStoryApplied(story))return alert("This story's impact has already been applied; duplicate application is blocked.");
+ let econ,poll,record;
+ try{
+   econ=qReadEconomy("w");
+   poll=qReadPolls("wPoll_");
+   record={id:Date.now(),storyKey,title:story.title,url:story.url||"",source:story.source||"",date:new Date().toLocaleString(),econ:{...econ},poll:{...poll},cycle:Number(data.cycle||0)};
+   qApplyImpact(econ,poll);
+   data.worldImpactHistory=data.worldImpactHistory||[];
+   data.worldImpactHistory.push(record);
+   save();
+   renderAll();
+   qRenderWorldNews();
+   const nonzero=Object.values(econ).some(v=>Number(v)!==0)||Object.values(poll).some(v=>Number(v)!==0);
+   alert(nonzero?"Impact saved. The economy, public opinion, and applied-impact history have been updated.":"Story recorded. All entered effects were zero, so no economic or polling indicators changed.");
+ }catch(err){
+   if(record)data.worldImpactHistory=(data.worldImpactHistory||[]).filter(h=>h.id!==record.id);
+   save();
+   alert("The impact could not be completed: "+(err.message||"unknown error")+". No history record was kept.");
+ }
+};
+document.getElementById("worldImpactStory").addEventListener("change",qUpdateWorldImpactButton);
+document.getElementById("worldNewsCategory").addEventListener("change",qRenderWorldNews);
+document.getElementById("addManualWorldStory").onclick=()=>{
+ const title=document.getElementById("manualWorldTitle").value.trim();
+ const description=document.getElementById("manualWorldDescription").value.trim();
+ const source=document.getElementById("manualWorldSource").value.trim()||"User-entered source";
+ const date=document.getElementById("manualWorldDate").value||new Date().toISOString().slice(0,10);
+ const url=document.getElementById("manualWorldUrl").value.trim();
+ const category=document.getElementById("worldNewsCategory").value||"all";
+ if(!title||!description)return alert("Enter both a headline and description before adding the story.");
+ if(url && !(url.startsWith("https://") || url.startsWith("http://")))return alert("Enter a valid article URL beginning with http:// or https://.");
+ const labels={all:"World",economy:"Economy",politics:"Politics & diplomacy",energy:"Energy & climate",trade:"Trade & shipping",conflict:"Conflict & security",technology:"Technology"};
+ const story={title,description,source,date,url,category:labels[category]||"World",categoryKey:category,id:Date.now(),manual:true};
+ data.worldNews=data.worldNews||[];
+ if(data.worldNews.some(x=>qStoryKey(x)===qStoryKey(story)))return alert("This headline is already in your international news list.");
+ data.worldNews.unshift(story);
+ ["manualWorldTitle","manualWorldDescription","manualWorldSource","manualWorldDate","manualWorldUrl"].forEach(id=>document.getElementById(id).value="");
+ qRenderWorldNews();save();qRenderDashboard();
+ document.getElementById("worldNewsStatus").textContent="Story added to the international impact queue.";
+};
+function qRenderDashboard(){
+ const c=document.getElementById("qpCycleHero");if(c)c.textContent=data.cycle;
+ const world=document.getElementById("qpWorldHighlights"),domestic=document.getElementById("qpDomesticHighlights");
+ if(world)world.innerHTML=(data.worldNews||[]).slice(0,3).map(n=>`<div class="qp-mini"><strong>${esc(n.title)}</strong><span class="muted small">${esc(n.source||"World news")}</span><a href="${esc(n.url||"#")}" target="_blank" rel="noopener noreferrer" class="small">Read story ↗</a></div>`).join("")||'<div class="empty">No world headlines loaded yet. Open QPortal News and refresh the feed.</div>';
+ if(domestic)domestic.innerHTML=(data.news||[]).slice(-3).reverse().map(n=>`<div class="qp-mini"><strong>${esc(n.title)}</strong><span class="muted small">${esc(n.location||n.category||"Quamien")}</span></div>`).join("")||'<div class="empty">No domestic reports published yet.</div>';
+}
+const qOldRenderOverview=renderOverview;
+renderOverview=function(){qOldRenderOverview();qRenderDashboard()};
+const qOldRenderNews=renderNews;
+renderNews=function(){qOldRenderNews();qRenderWorldNews()};
+qBuildPollInputs();
+qRenderWorldNews();
+
+function renderCloudSocial(){
+ data.cloudPosts=data.cloudPosts||[];data.cloudSocial=data.cloudSocial||{favorability:50,confidence:50,sentiment:0};
+ const cs=data.cloudSocial;
+ document.getElementById("cloudMetrics").innerHTML=metric("Councillor favorability",Number(cs.favorability||50).toFixed(1)+"%","Modeled approval")+metric("Public confidence",Number(cs.confidence||50).toFixed(1)+"%","Government confidence")+metric("Published statements",data.cloudPosts.length,"Councillor feed");
+ document.getElementById("csSentiment").innerHTML=`<div class="grid three">${metric("Likes",data.cloudPosts.reduce((a,p)=>a+Number(p.likes||0),0),"Simulated reactions")}${metric("Reposts",data.cloudPosts.reduce((a,p)=>a+Number(p.reposts||0),0),"Simulated shares")}${metric("Comments",data.cloudPosts.reduce((a,p)=>a+Number(p.comments||0),0),"Simulated discussion")}</div>`;
+ const host=document.getElementById("csFeed");
+ host.innerHTML=data.cloudPosts.slice().reverse().map(p=>`<div class="newsitem"><div class="muted small">${esc(p.topic)} · ${esc(p.date)} · Cycle ${p.cycle}</div><strong>${esc(p.title)}</strong><p>${esc(p.body)}</p><div class="muted small">Tone: ${esc(p.tone)} · Polling shift: ${Number(p.pollEffect||0)>=0?"+":""}${Number(p.pollEffect||0)} pp · Confidence: ${Number(p.confidenceEffect||0)>=0?"+":""}${Number(p.confidenceEffect||0)} pts</div><div class="toolbar"><button class="btn secondary" data-cs-react="likes" data-id="${p.id}">♥ ${p.likes||0}</button><button class="btn secondary" data-cs-react="reposts" data-id="${p.id}">↻ ${p.reposts||0}</button><button class="btn secondary" data-cs-react="comments" data-id="${p.id}">Comments ${p.comments||0}</button><button class="btn danger" data-cs-delete="${p.id}">Delete</button></div></div>`).join("")||'<div class="empty">No statements published yet. Use the composer above to create the first post.</div>';
+ host.querySelectorAll("[data-cs-react]").forEach(b=>b.onclick=()=>{const p=data.cloudPosts.find(x=>Number(x.id)===Number(b.dataset.id));if(!p)return;p[b.dataset.csReact]=Number(p[b.dataset.csReact]||0)+1;save()});
+ host.querySelectorAll("[data-cs-delete]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this Councillor statement?"))return;data.cloudPosts=data.cloudPosts.filter(x=>Number(x.id)!==Number(b.dataset.csDelete));save()});
+}
+document.getElementById("csPublish").onclick=()=>{
+ const title=document.getElementById("csTitle").value.trim(),body=document.getElementById("csBody").value.trim();
+ if(!title||!body)return alert("Enter a headline and message before publishing.");
+ const poll=Math.max(-3,Math.min(3,Number(document.getElementById("csPollEffect").value)||0));
+ const confidence=Math.max(-5,Math.min(5,Number(document.getElementById("csConfidence").value)||0));
+ const tone=document.getElementById("csTone").value,cs=data.cloudSocial;
+ const post={id:Date.now(),title,body,tone,topic:document.getElementById("csTopic").value,pollEffect:poll,confidenceEffect:confidence,date:new Date().toLocaleString(),cycle:data.cycle,likes:0,reposts:0,comments:0};
+ data.cloudPosts.push(post);
+ // A message shifts the Councillor's favorability and national polling through a bounded simulation effect.
+ cs.favorability=clamp(Number(cs.favorability||50)+(poll*1.5)+(tone==="positive"?.4:tone==="controversial"?-.6:tone==="crisis"?.2:0),0,100);
+ cs.confidence=clamp(Number(cs.confidence||50)+confidence,0,100);
+ if(poll!==0){const councillorParty="CRP";const others=parties.filter(p=>p.id!==councillorParty);data.polls[councillorParty]=clamp(Number(data.polls[councillorParty]||0)+poll,0,100);const total=others.reduce((a,p)=>a+Number(data.polls[p.id]||0),0),remaining=100-data.polls[councillorParty];others.forEach(p=>data.polls[p.id]=total?remaining*Number(data.polls[p.id]||0)/total:remaining/others.length);}
+ document.getElementById("csTitle").value="";document.getElementById("csBody").value="";
+ save();alert("Statement published to CloudSocial.");
+};
+function renderAll(){renderOverview();renderAssembly();renderEconomy();renderElections();renderOpinion();renderNews();renderEvents();renderCloudSocial()}
+renderAll();
+</script>
+</body></html>
